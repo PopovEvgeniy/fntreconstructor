@@ -2,7 +2,7 @@
 
                      Mugen font tool by Popov Evgeniy Alekseyevich
 
-                                 Version 1.0.8.1
+                                 Version 1.0.9
 
 The program description.
 
@@ -13,19 +13,32 @@ Give 3 command-line arguments to compile a font: a graphic file name, a text fil
 Exit codes.
 
 0: The operation was successfully completed.
-1: Can't open the input file.
-2: Can't create the output file.
-3: Can't read data!
-4: Can't write data!
-5: Can't jump to the target offset.
-6: Can't allocate memory.
-7: The invalid format.
-8: Can't get the file size!
-9: The command-line arguments are invalid!
+1: The input file name is empty.
+2: The output file name is empty.
+3: Can't open the input file.
+4: Can't create the output file.
+5: Can't close the output file correctly.
+6: Can't read data!
+7: Can't write data!
+8: Can't jump to the target offset.
+9: Can't allocate memory.
+10: The invalid format.
+11: Can't get the file size!
+12: Can't rewind the file!
+13: The file is too big.
+14: The command-line arguments are invalid!
 
 License.
 
-This program is distributed under the GNU GENERAL PUBLIC LICENSE.
+This program is distributed under the GNU GENERAL PUBLIC LICENSE (version 2 or later) terms.
+
+The supported operating system list.
+
+This program can be built under one of the following operating systems:
+
+Unix-like system.
+Haiku.
+Microsoft Windows 2000 or higher.
 
 The source code.
 
@@ -86,3 +99,4 @@ Version history.
 1.0.5-1.0.6: The file processing has been improved.
 1.0.7-1.0.8: The small changes.
 1.0.8.1: The documentation has been updated.
+1.0.9: The file processing has been improved.

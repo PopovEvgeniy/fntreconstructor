@@ -5,8 +5,10 @@
 void show_intro();
 void command_line_help();
 void show_error(const char *message);
+void check_name(const char *name,const char *message,const int code);
 FILE *open_input_file(const char *name);
 FILE *create_output_file(const char *name);
+void close_output_file(FILE *output);
 void read_data(void *data,const size_t length,FILE *input);
 void write_data(const void *data,const size_t length,FILE *output);
 void go_offset(FILE *target,const unsigned long int offset);
@@ -39,7 +41,7 @@ int main(int argc, char *argv[])
   puts("The work has been finished");
   break;
   case 3:
-  puts("You don't give the font file name");
+  show_error("You don't give the font file name");
   exit(COMMAND_LINE_ARGUMENTS_ERROR);
   break;
   case 4:
@@ -48,7 +50,7 @@ int main(int argc, char *argv[])
   puts("The work has been finished");
   break;
   default:
-  puts("You gave too many command-line arguments");
+  show_error("You gave too many command-line arguments");
   exit(COMMAND_LINE_ARGUMENTS_ERROR);
   break;
  }
@@ -58,7 +60,7 @@ int main(int argc, char *argv[])
 void show_intro()
 {
  putchar('\n');
- puts("FNT RECONSTRUCTOR 1.0.8");
+ puts("FNT RECONSTRUCTOR 1.0.9");
  puts("Mugen font tool by Popov Evgeniy Alekseyevich, 2011-2026 years");
  puts("This program is distributed under the GNU GENERAL PUBLIC LICENSE (version 2 or later) terms");
  putchar('\n');
@@ -78,13 +80,26 @@ void show_error(const char *message)
  fputc('\n',stderr);
 }
 
+void check_name(const char *name,const char *message,const int code)
+{
+ size_t length=0;
+ if (name!=NULL)
+ {
+  length=strlen(name);
+ }
+ if (length==0)
+ {
+  show_error(message);
+  exit(code);
+ }
+
+}
+
 FILE *open_input_file(const char *name)
 {
  FILE *target=NULL;
- if (name!=NULL)
- {
-  target=fopen(name,"rb");
- }
+ check_name(name,"The input file name is empty",EMPTY_SOURCE_NAME_ERROR);
+ target=fopen(name,"rb");
  if (target==NULL)
  {
   show_error("Can't open the input file");
@@ -96,16 +111,24 @@ FILE *open_input_file(const char *name)
 FILE *create_output_file(const char *name)
 {
  FILE *target=NULL;
- if (name!=NULL)
- {
-  target=fopen(name,"wb");
- }
+ check_name(name,"The output file name is empty",EMPTY_TARGET_NAME_ERROR);
+ target=fopen(name,"wb");
  if (target==NULL)
  {
   show_error("Can't create the output file");
   exit(CREATE_FILE_ERROR);
  }
  return target;
+}
+
+void close_output_file(FILE *output)
+{
+ if (fclose(output)!=0)
+ {
+  show_error("Can't close the output file correctly");
+  exit(CLOSE_FILE_ERROR);
+ }
+
 }
 
 void read_data(void *data,const size_t length,FILE *input)
@@ -130,7 +153,7 @@ void write_data(const void *data,const size_t length,FILE *output)
 
 void go_offset(FILE *target,const unsigned long int offset)
 {
- if (fseek(target,offset,SEEK_SET)!=0)
+ if (file_seek(target,offset,SEEK_SET)!=0)
  {
   show_error("Can't jump to the target offset");
   exit(SET_FILE_POSITION_ERROR);
@@ -162,14 +185,28 @@ void check_signature(const char *signature)
 
 unsigned long int get_file_size(FILE *target)
 {
- unsigned long int length=0;
- if (fseek(target,0,SEEK_END)!=0)
+ long long int length=-1;
+ if (file_seek(target,0,SEEK_END)!=0)
  {
   show_error("Can't get the file size!");
   exit(GET_FILE_SIZE_ERROR);
  }
- length=ftell(target);
- rewind(target);
+ length=file_tell(target);
+ if (length==-1)
+ {
+  show_error("Can't get the file size!");
+  exit(GET_FILE_SIZE_ERROR);
+ }
+ if (file_seek(target,0,SEEK_SET)!=0)
+ {
+  show_error("Can't rewind the file!");
+  exit(REWIND_FILE_ERROR);
+ }
+ if (length>INT_MAX)
+ {
+  show_error("The file is too big");
+  exit(BIG_FILE_ERROR);
+ }
  return length;
 }
 
@@ -215,7 +252,7 @@ void write_output_file(FILE *input,const char *name,const size_t length)
  FILE *output=NULL;
  output=create_output_file(name);
  fast_data_dump(input,output,length);
- fclose(output);
+ close_output_file(output);
 }
 
 size_t get_name_without_extension_length(const char *source)
@@ -358,5 +395,5 @@ void compile_font(const char *pcx_name,const char *text_file,const char *fnt_fil
  fast_data_dump(text,font,(size_t)head.text_size);
  fclose(pcx);
  fclose(text);
- fclose(font);
+ close_output_file(font);
 }
