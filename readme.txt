@@ -2,7 +2,7 @@
 
                      Mugen font tool by Popov Evgeniy Alekseyevich
 
-                                 Version 1.0.9
+                                 Version 1.1
 
 The program description.
 
@@ -100,3 +100,4 @@ Version history.
 1.0.7-1.0.8: The small changes.
 1.0.8.1: The documentation has been updated.
 1.0.9: The file processing has been improved.
+1.1: The path processing has been improved.
